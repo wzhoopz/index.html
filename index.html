@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Рулетка</title>
+    <style>
+        body { font-family: Arial; background: #1a1a2e; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: #16213e; padding: 40px; border-radius: 30px; text-align: center; width: 350px; }
+        .score { font-size: 70px; background: #0f3460; border-radius: 100px; padding: 20px; border: 2px solid #e94560; }
+        input { width: 100%; padding: 15px; border-radius: 50px; border: none; margin: 20px 0; }
+        button { padding: 15px 30px; border: none; border-radius: 50px; background: #e94560; color: white; font-weight: bold; cursor: pointer; margin: 5px; }
+        .status { margin-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎡 КРУТИ!</h1>
+    <div class="score" id="score">0</div>
+    <input type="text" id="nick" placeholder="Введите никнейм">
+    <br>
+    <button onclick="spin()">🎲 КРУТИТЬ</button>
+    <button onclick="send()">📤 ОТПРАВИТЬ</button>
+    <p class="status" id="status"></p>
+</div>
+<script>
+    // ⚠️ ВСТАВЬТЕ ВАШ URL, КОТОРЫЙ СКОПИРОВАЛИ НА ШАГЕ 2
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPYBLfG9IPCSyuC01qMTc0BmPHCb2yd93X20M4nNql7U7Avwgum6qvaz1LbbVq9OonLA/exec';
+
+    let points = 0;
+    function spin() {
+        let i = 0;
+        const interval = setInterval(() => {
+            document.getElementById('score').textContent = Math.floor(Math.random() * 51);
+            i++;
+            if (i > 15) { clearInterval(interval);
+            points = Math.floor(Math.random() * 51);
+            document.getElementById('score').textContent = points; }
+        }, 60);
+    }
+    function send() {
+        const nick = document.getElementById('nick').value.trim();
+        if (!nick) return document.getElementById('status').textContent = '❌ Введите ник!';
+        if (points === 0) return document.getElementById('status').textContent = '❌ Крутите!';
+        document.getElementById('status').textContent = '⏳ Отправка...';
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nickname: nick, points })
+        })
+        .then(() => document.getElementById('status').textContent = '✅ Отправлено!')
+        .catch(() => document.getElementById('status').textContent = '❌ Ошибка');
+    }
+</script>
+</body>
+</html>
