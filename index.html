@@ -19,16 +19,14 @@
     <input type="text" id="nick" placeholder="Введите никнейм">
     <br>
     <button id="spinBtn">🎲 КРУТИТЬ</button>
-    <button id="sendBtn" onclick="send()">📤 ОТПРАВИТЬ</button>
     <p class="status" id="status"></p>
 </div>
 <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPYBLfG9IPCSyuC01qMTc0BmPHCb2yd93X20M4nNql7U7Avwgum6qvaz1LbbVq9OonLA/exec';
     let points = 0;
-    let isUsed = false;
+    let isSpinning = false;
 
     const spinBtn = document.getElementById('spinBtn');
-    const sendBtn = document.getElementById('sendBtn');
     const scoreEl = document.getElementById('score');
     const nickEl = document.getElementById('nick');
     const statusEl = document.getElementById('status');
@@ -36,11 +34,18 @@
     spinBtn.addEventListener('click', spin);
 
     function spin() {
-        if (isUsed) return;
+        const nick = nickEl.value.trim();
+        if (!nick) {
+            statusEl.textContent = '❌ Введите никнейм!';
+            return;
+        }
+        if (isSpinning) return;
 
-        isUsed = true;
+        // Блокируем кнопку
+        isSpinning = true;
         spinBtn.disabled = true;
         spinBtn.textContent = '⏳ КРУТИТСЯ...';
+        statusEl.textContent = '';
 
         let i = 0;
         const interval = setInterval(() => {
@@ -51,32 +56,39 @@
                 points = Math.floor(Math.random() * 51);
                 scoreEl.textContent = points;
 
-                spinBtn.textContent = '✅ ГОТОВО';
-                // кнопка остаётся disabled = true
-                // можно также подсветить её зелёным, если хотите
+                // Автоматически отправляем данные
+                sendData(nick);
             }
         }, 60);
     }
 
-    function send() {
-        const nick = nickEl.value.trim();
-        if (!nick) return statusEl.textContent = '❌ Введите ник!';
-        if (points === 0) return statusEl.textContent = '❌ Сначала крутите!';
-
+    function sendData(nick) {
         statusEl.textContent = '⏳ Отправка...';
+
         fetch(SCRIPT_URL, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ nickname: nick, points })
+            body: JSON.stringify({ nickname: nick, points: points })
         })
         .then(() => {
-            statusEl.textContent = '✅ Отправлено!';
+            statusEl.textContent = `✅ ${nick} — ${points} баллов отправлено!`;
             nickEl.value = '';
             scoreEl.textContent = '0';
             points = 0;
+
+            // Разблокируем кнопку для нового игрока
+            isSpinning = false;
+            spinBtn.disabled = false;
+            spinBtn.textContent = '🎲 КРУТИТЬ';
         })
-        .catch(() => statusEl.textContent = '❌ Ошибка');
+        .catch(() => {
+            statusEl.textContent = '❌ Ошибка отправки. Попробуйте ещё раз.';
+            // Разблокируем кнопку на случай ошибки
+            isSpinning = false;
+            spinBtn.disabled = false;
+            spinBtn.textContent = '🎲 КРУТИТЬ';
+        });
     }
 </script>
 </body>
