@@ -22,7 +22,7 @@
     <p class="status" id="status"></p>
 </div>
 <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPYBLfG9IPCSyuC01qMTc0BmPHCb2yd93X20M4nNql7U7Avwgum6qvaz1LbbVq9OonLA/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/ВАШ_АЙДИ/exec';
     let points = 0;
     let isSpinning = false;
 
@@ -41,7 +41,6 @@
         }
         if (isSpinning) return;
 
-        // Блокируем кнопку
         isSpinning = true;
         spinBtn.disabled = true;
         spinBtn.textContent = '⏳ КРУТИТСЯ...';
@@ -56,7 +55,7 @@
                 points = Math.floor(Math.random() * 51);
                 scoreEl.textContent = points;
 
-                // Автоматически отправляем данные
+                // Автоматическая отправка
                 sendData(nick);
             }
         }, 60);
@@ -77,14 +76,12 @@
             scoreEl.textContent = '0';
             points = 0;
 
-            // Разблокируем кнопку для нового игрока
             isSpinning = false;
             spinBtn.disabled = false;
             spinBtn.textContent = '🎲 КРУТИТЬ';
         })
         .catch(() => {
-            statusEl.textContent = '❌ Ошибка отправки. Попробуйте ещё раз.';
-            // Разблокируем кнопку на случай ошибки
+            statusEl.textContent = '❌ Ошибка. Попробуйте снова.';
             isSpinning = false;
             spinBtn.disabled = false;
             spinBtn.textContent = '🎲 КРУТИТЬ';
