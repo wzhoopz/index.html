@@ -18,21 +18,26 @@
     <div class="score" id="score">0</div>
     <input type="text" id="nick" placeholder="Введите никнейм">
     <br>
-    <button id="spinBtn" onclick="spin()">🎲 КРУТИТЬ</button>
+    <button id="spinBtn">🎲 КРУТИТЬ</button>
     <button onclick="send()">📤 ОТПРАВИТЬ</button>
     <p class="status" id="status"></p>
 </div>
 <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPYBLfG9IPCSyuC01qMTc0BmPHCb2yd93X20M4nNql7U7Avwgum6qvaz1LbbVq9OonLA/exec';
     let points = 0;
+    let isSpinning = false;
+
     const spinBtn = document.getElementById('spinBtn');
     const scoreEl = document.getElementById('score');
     const nickEl = document.getElementById('nick');
     const statusEl = document.getElementById('status');
 
-    function spin() {
-        if (spinBtn.disabled) return; // защита от повторного нажатия
+    spinBtn.addEventListener('click', spin);
 
+    function spin() {
+        if (isSpinning) return;
+
+        isSpinning = true;
         spinBtn.disabled = true;
         spinBtn.textContent = '⏳ КРУТИТСЯ...';
 
@@ -45,6 +50,7 @@
                 points = Math.floor(Math.random() * 51);
                 scoreEl.textContent = points;
 
+                isSpinning = false;
                 spinBtn.disabled = false;
                 spinBtn.textContent = '🎲 КРУТИТЬ';
             }
