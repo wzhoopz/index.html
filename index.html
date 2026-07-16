@@ -19,15 +19,16 @@
     <input type="text" id="nick" placeholder="Введите никнейм">
     <br>
     <button id="spinBtn">🎲 КРУТИТЬ</button>
-    <button onclick="send()">📤 ОТПРАВИТЬ</button>
+    <button id="sendBtn" onclick="send()">📤 ОТПРАВИТЬ</button>
     <p class="status" id="status"></p>
 </div>
 <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPYBLfG9IPCSyuC01qMTc0BmPHCb2yd93X20M4nNql7U7Avwgum6qvaz1LbbVq9OonLA/exec';
     let points = 0;
-    let isSpinning = false;
+    let isUsed = false;
 
     const spinBtn = document.getElementById('spinBtn');
+    const sendBtn = document.getElementById('sendBtn');
     const scoreEl = document.getElementById('score');
     const nickEl = document.getElementById('nick');
     const statusEl = document.getElementById('status');
@@ -35,9 +36,9 @@
     spinBtn.addEventListener('click', spin);
 
     function spin() {
-        if (isSpinning) return;
+        if (isUsed) return;
 
-        isSpinning = true;
+        isUsed = true;
         spinBtn.disabled = true;
         spinBtn.textContent = '⏳ КРУТИТСЯ...';
 
@@ -50,9 +51,9 @@
                 points = Math.floor(Math.random() * 51);
                 scoreEl.textContent = points;
 
-                isSpinning = false;
-                spinBtn.disabled = false;
-                spinBtn.textContent = '🎲 КРУТИТЬ';
+                spinBtn.textContent = '✅ ГОТОВО';
+                // кнопка остаётся disabled = true
+                // можно также подсветить её зелёным, если хотите
             }
         }, 60);
     }
@@ -60,7 +61,7 @@
     function send() {
         const nick = nickEl.value.trim();
         if (!nick) return statusEl.textContent = '❌ Введите ник!';
-        if (points === 0) return statusEl.textContent = '❌ Крутите!';
+        if (points === 0) return statusEl.textContent = '❌ Сначала крутите!';
 
         statusEl.textContent = '⏳ Отправка...';
         fetch(SCRIPT_URL, {
