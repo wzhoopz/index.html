@@ -22,7 +22,9 @@
     <p class="status" id="status"></p>
 </div>
 <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPYBLfG9IPCSyuC01qMTc0BmPHCb2yd93X20M4nNql7U7Avwgum6qvaz1LbbVq9OonLA/exec';
+    // ⚠️ ВСТАВЬТЕ ВАШ URL СЮДА
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz5E1mtewkmddl-IKAgfIwm4yOjiqchle5CLRYK1kFYwIChmnsULx6WSCpDDNOujc-TjA/exec';
+
     let points = 0;
     let isSpinning = false;
 
@@ -55,7 +57,7 @@
                 points = Math.floor(Math.random() * 51);
                 scoreEl.textContent = points;
 
-                // Автоматическая отправка
+                // Автоматическая отправка данных
                 sendData(nick);
             }
         }, 60);
@@ -68,7 +70,10 @@
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ nickname: nick, points: points })
+            body: JSON.stringify({
+                nickname: nick,
+                points: points
+            })
         })
         .then(() => {
             statusEl.textContent = `✅ ${nick} — ${points} баллов отправлено!`;
@@ -81,7 +86,7 @@
             spinBtn.textContent = '🎲 КРУТИТЬ';
         })
         .catch(() => {
-            statusEl.textContent = '❌ Ошибка. Попробуйте снова.';
+            statusEl.textContent = '❌ Ошибка отправки. Попробуйте снова.';
             isSpinning = false;
             spinBtn.disabled = false;
             spinBtn.textContent = '🎲 КРУТИТЬ';
